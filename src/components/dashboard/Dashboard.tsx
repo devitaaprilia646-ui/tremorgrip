@@ -81,8 +81,8 @@ function EvaluationView({ evaluation, onNewSession }: { evaluation: Evaluation; 
     { label: "Frekuensi dominan", before: `${fmt(evaluation.preTest.frequencyHz)} Hz`, after: `${fmt(evaluation.postTest.frequencyHz)} Hz`, delta: `${evaluation.deltas.frequencyPct > 0 ? "+" : ""}${fmt(evaluation.deltas.frequencyPct)}%`, tone: "neutral" },
     { label: "Kekuatan osilasi", before: `${fmt(evaluation.preTest.oscillationMs2, 2)} m/s²`, after: `${fmt(evaluation.postTest.oscillationMs2, 2)} m/s²`, delta: `${evaluation.deltas.oscillationPct > 0 ? "+" : ""}${fmt(evaluation.deltas.oscillationPct)}%`, tone: evaluation.deltas.oscillationPct <= 0 ? "good" : "caution" },
     { label: "Indeks stabilitas", before: fmt(evaluation.preTest.stabilityScore), after: fmt(evaluation.postTest.stabilityScore), delta: `${evaluation.deltas.stabilityDiff > 0 ? "+" : ""}${fmt(evaluation.deltas.stabilityDiff)} pt`, tone: evaluation.deltas.stabilityDiff >= 0 ? "good" : "caution" },
-    { label: "Deviasi sudut rata-rata", before: `${fmt(evaluation.preTest.avgAbsPitchDeg)}°`, after: `${fmt(evaluation.postTest.avgAbsPitchDeg)}°`, delta: "Tidak dihitung", tone: "neutral" },
-    { label: "Tekanan genggam rata-rata", before: `${fmt(evaluation.preTest.avgGripPct)}%`, after: `${fmt(evaluation.postTest.avgGripPct)}%`, delta: "Tidak dihitung", tone: "neutral" },
+    { label: "Deviasi sudut rata-rata", before: `${fmt(evaluation.preTest.avgAbsPitchDeg)}°`, after: `${fmt(evaluation.postTest.avgAbsPitchDeg)}°`, delta: "—", tone: "neutral" },
+    { label: "Tekanan genggam rata-rata", before: `${fmt(evaluation.preTest.avgGripPct)}%`, after: `${fmt(evaluation.postTest.avgGripPct)}%`, delta: "—", tone: "neutral" },
   ];
   return <>
     <div className="stage-title-row"><div><span className="eyebrow">SESI TERKUNCI</span><h2>Ringkasan evaluasi</h2><p>Perbandingan nilai dari pengukuran sebelum dan sesudah latihan.</p></div><span className="complete-mark"><Check size={17} />Selesai</span></div>
@@ -108,6 +108,7 @@ export default function Dashboard() {
   const sessionStart = useRef<number | null>(null);
   const sessionHasStarted = useRef(false);
   const elapsedRef = useRef(0);
+  const chartStage = useRef<SessionState>("SIAP");
   const online = now - lastSeen <= 3000;
   const active = !["SIAP", "SELESAI"].includes(live.state);
 
@@ -120,9 +121,16 @@ export default function Dashboard() {
         accumulator.current.recordTrainingCompletion(simulator.current?.getTrainingDurationMs() ?? 0, telemetry.reps);
       }
       if (telemetry.state === "PRE_TEST" || telemetry.state === "POST_TEST") {
-        setPoints((current) => [...current.slice(-149), telemetry]);
+        const enteringPostTest = telemetry.state === "POST_TEST" && chartStage.current !== "POST_TEST";
+        setPoints((current) => enteringPostTest ? [telemetry] : [...current.slice(-149), telemetry]);
       }
+      chartStage.current = telemetry.state;
       if (telemetry.state === "SELESAI" && !evaluated.current) {
+        if (sessionStart.current !== null) {
+          elapsedRef.current = Date.now() - sessionStart.current;
+          setElapsed(elapsedRef.current);
+          sessionStart.current = null;
+        }
         evaluated.current = true;
         setEvaluation(accumulator.current.resolveEvaluation());
       }
@@ -150,6 +158,7 @@ export default function Dashboard() {
     setElapsed(0);
     setEvaluation(null);
     setPoints([]);
+    chartStage.current = "SIAP";
     simulator.current?.setSpeed(speed);
     simulator.current?.start(speed);
   };
@@ -161,6 +170,7 @@ export default function Dashboard() {
     setElapsed(0);
     setEvaluation(null);
     setPoints([]);
+    chartStage.current = "SIAP";
     accumulator.current = new StageAccumulator();
     evaluated.current = false;
   };
@@ -193,7 +203,7 @@ export default function Dashboard() {
       {!online && active && <div className="disconnect-banner" role="alert"><CircleAlert size={19} /><div><strong>Koneksi Perangkat Terputus</strong><span>Mencoba Menyambung… Progres sesi tetap tersimpan di layar.</span></div></div>}
       <section className="session-surface">
         {live.state === "SIAP" && <div className="ready-layout">
-          <div className="ready-copy"><span className="eyebrow">WORKSPACE SESI LIVE</span><h2>Siapkan pengukuran latihan genggaman.</h2><p>Pasang perangkat pada tangan terapi, pastikan pasien berada di posisi nyaman, lalu mulai sesi simulasi untuk melihat alur pengukuran.</p><div className="ready-patient"><span className="patient-avatar" aria-hidden="true"><Hand size={20} /></span><div><span>Pasien demo Sprint 1</span><strong>TG-DEMO · Data simulasi</strong></div><span className="demo-tag">DEMO</span></div><Button variant="primary" className="start-button" onClick={startSession}><Play size={19} fill="currentColor" />Mulai Sesi</Button></div>
+          <div className="ready-copy"><span className="eyebrow">WORKSPACE SESI LIVE</span><h2>Siapkan pengukuran latihan genggaman.</h2><p>Pasang perangkat pada tangan terapi, pastikan pasien berada di posisi nyaman, lalu mulai sesi simulasi untuk melihat alur pengukuran.</p><div className="ready-patient"><span className="patient-avatar" aria-hidden="true"><Hand size={20} /></span><div><span>Pasien demo Sprint 1</span><strong>TG-DEMO · Data simulasi</strong></div><span className="demo-tag">DEMO</span></div><Button variant="primary" className="start-button" onClick={startSession} disabled={!online}><Play size={19} fill="currentColor" />Mulai Sesi</Button>{!online && <p role="status">Perangkat harus Online untuk memulai sesi.</p>}</div>
           <aside className="simulator-panel"><div className="simulator-head"><div><span className="eyebrow">PANEL PENGEMBANG</span><h3>Mode Simulator</h3></div><span className="dev-label">DEV</span></div><p>Jalankan alur sensor virtual 5 Hz tanpa perangkat fisik.</p><div className="setting-label">Kecepatan simulasi</div><div className="speed-switch" role="group" aria-label="Kecepatan simulasi"><Button variant={speed === 1 ? "primary" : "quiet"} aria-pressed={speed === 1} onClick={() => setSpeed(1)}>1× <small>Real-time</small></Button><Button variant={speed === 5 ? "primary" : "quiet"} aria-pressed={speed === 5} onClick={() => setSpeed(5)}>5× <small>Fast-Test</small></Button></div><button className={`offline-switch ${disconnected ? "is-on" : ""}`} type="button" role="switch" aria-checked={disconnected} onClick={toggleDisconnect}><span className="switch-track"><span /></span><span><strong>Simulasi Koneksi Terputus</strong><small>{disconnected ? "Watchdog offline aktif" : "Uji banner watchdog 3 detik"}</small></span><WifiOff size={17} /></button></aside>
         </div>}
 
