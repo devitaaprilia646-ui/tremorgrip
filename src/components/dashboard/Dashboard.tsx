@@ -1,8 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Activity, BatteryMedium, Check, ChevronRight, CircleAlert, Clock3, Hand, Moon, Play, RotateCcw, SkipForward, Sun, Wifi, WifiOff } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { Activity, BatteryMedium, Check, ChevronRight, CircleAlert, Clock3, Hand, Play, RotateCcw, SkipForward, Wifi, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import AppNav from "@/components/layout/AppNav";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { listPatients, type Patient } from "@/lib/firebase/patients";
 import LiveChart from "@/components/dashboard/LiveChart";
 import { Esp32Simulator } from "@/lib/simulator/esp32Simulator";
 import { StageAccumulator, type Evaluation } from "@/lib/simulator/stageAccumulator";
@@ -16,18 +20,6 @@ const durationText = (milliseconds: number) => {
   const total = Math.floor(milliseconds / 1000);
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 };
-
-function ThemeToggle() {
-  const [dark, setDark] = useState(false);
-  useEffect(() => { setDark(document.documentElement.dataset.theme === "dark"); }, []);
-  const toggle = () => {
-    const next = !dark;
-    document.documentElement.dataset.theme = next ? "dark" : "light";
-    document.documentElement.style.colorScheme = next ? "dark" : "light";
-    setDark(next);
-  };
-  return <Button variant="quiet" className="theme-button" onClick={toggle} aria-label={dark ? "Aktifkan tema terang" : "Aktifkan tema gelap"} title={dark ? "Tema terang" : "Tema gelap"}>{dark ? <Sun size={18} /> : <Moon size={18} />}<span>{dark ? "Terang" : "Gelap"}</span></Button>;
-}
 
 function StageStepper({ state }: { state: SessionState }) {
   const active = stepFor[state];
@@ -94,6 +86,11 @@ function EvaluationView({ evaluation, onNewSession }: { evaluation: Evaluation; 
 }
 
 export default function Dashboard() {
+  const { user } = useAuth();
+  const [patients, setPatients] = useState<Patient[]>([]);
+  const [patientsLoading, setPatientsLoading] = useState(true);
+  const [selectedPatientId, setSelectedPatientId] = useState("");
+  const [patientsError, setPatientsError] = useState(false);
   const [live, setLive] = useState<LiveTelemetry>(zeroTelemetry);
   const [lastSeen, setLastSeen] = useState(Date.now());
   const [now, setNow] = useState(Date.now());
@@ -111,6 +108,20 @@ export default function Dashboard() {
   const chartStage = useRef<SessionState>("SIAP");
   const online = now - lastSeen <= 3000;
   const active = !["SIAP", "SELESAI"].includes(live.state);
+  const selectedPatient = patients.find((patient) => patient.id === selectedPatientId) ?? null;
+
+  const loadPatients = useCallback(async () => {
+    if (!user) return;
+    setPatientsLoading(true);
+    try {
+      const list = await listPatients(user.uid, false);
+      setPatients(list);
+      setSelectedPatientId((current) => list.some((patient) => patient.id === current) ? current : list[0]?.id ?? "");
+      setPatientsError(false);
+    } catch { setPatientsError(true); }
+    finally { setPatientsLoading(false); }
+  }, [user]);
+  useEffect(() => { void loadPatients(); }, [loadPatients]);
 
   useEffect(() => {
     const instance = new Esp32Simulator((telemetry, heartbeat) => {
@@ -150,6 +161,7 @@ export default function Dashboard() {
   }, []);
 
   const startSession = () => {
+    if (!selectedPatient || !online) return;
     accumulator.current = new StageAccumulator();
     evaluated.current = false;
     sessionHasStarted.current = true;
@@ -194,8 +206,9 @@ export default function Dashboard() {
     <header className="app-header">
       <div className="brand-row">
         <div className="brand-lockup"><div className="brand-mark" aria-hidden="true"><Activity size={22} /></div><div><h1>TREMOR-GRIP</h1><span>Workspace sesi terapi</span></div></div>
-        <div className="header-tools"><StatusPill online={online} /><span className="session-pill"><span className="session-state-dot" />Sesi <strong>{live.state.replace("_", " ")}</strong><span className="session-divider">·</span><strong className="numeric">{duration}</strong></span><span className="patient-pill"><span>Pasien aktif</span><strong>Demo · TG-DEMO</strong></span><ThemeToggle /></div>
+        <div className="header-tools"><StatusPill online={online} /><span className="session-pill"><span className="session-state-dot" />Sesi <strong>{live.state.replace("_", " ")}</strong><span className="session-divider">·</span><strong className="numeric">{duration}</strong></span><span className="patient-pill"><span>Pasien aktif</span><strong>{selectedPatient ? `${selectedPatient.patientCode} · ${selectedPatient.name}` : "Belum dipilih"}</strong></span></div>
       </div>
+      <AppNav />
       <div className="header-lower"><StageStepper state={live.state} /><div className="header-actions"><Button variant="danger" className="abort-button" onClick={resetSession} disabled={!active && live.state !== "SELESAI"}><RotateCcw size={15} />Abort / Reset</Button><Button variant="quiet" className="skip-button" onClick={skipStage} disabled={live.state === "SIAP" || live.state === "SELESAI"}><SkipForward size={15} />Loncat Tahap <span className="dev-label">Dev</span></Button>{active && <Button variant={disconnected ? "danger" : "quiet"} className="offline-header-button" onClick={toggleDisconnect}><WifiOff size={15} />{disconnected ? "Sambungkan" : "Uji Offline"}</Button>}</div></div>
     </header>
 
@@ -203,7 +216,7 @@ export default function Dashboard() {
       {!online && active && <div className="disconnect-banner" role="alert"><CircleAlert size={19} /><div><strong>Koneksi Perangkat Terputus</strong><span>Mencoba Menyambung… Progres sesi tetap tersimpan di layar.</span></div></div>}
       <section className="session-surface">
         {live.state === "SIAP" && <div className="ready-layout">
-          <div className="ready-copy"><span className="eyebrow">WORKSPACE SESI LIVE</span><h2>Siapkan pengukuran latihan genggaman.</h2><p>Pasang perangkat pada tangan terapi, pastikan pasien berada di posisi nyaman, lalu mulai sesi simulasi untuk melihat alur pengukuran.</p><div className="ready-patient"><span className="patient-avatar" aria-hidden="true"><Hand size={20} /></span><div><span>Pasien demo Sprint 1</span><strong>TG-DEMO · Data simulasi</strong></div><span className="demo-tag">DEMO</span></div><Button variant="primary" className="start-button" onClick={startSession} disabled={!online}><Play size={19} fill="currentColor" />Mulai Sesi</Button>{!online && <p role="status">Perangkat harus Online untuk memulai sesi.</p>}</div>
+          <div className="ready-copy"><span className="eyebrow">WORKSPACE SESI LIVE</span><h2>Siapkan pengukuran latihan genggaman.</h2><p>Pasang perangkat pada tangan terapi, pastikan pasien berada di posisi nyaman, lalu mulai sesi simulasi untuk melihat alur pengukuran.</p>{patientsLoading ? <p role="status">Memuat daftar pasien…</p> : patientsError ? <div className="patient-prompt" role="alert">Daftar pasien tidak dapat dimuat. <button type="button" onClick={() => void loadPatients()}>Coba lagi</button></div> : patients.length === 0 ? <div className="patient-prompt">Belum ada pasien aktif.<br /><Link className="button button-secondary patient-action" href="/patients">Tambah pasien</Link></div> : <><label className="patient-select-label" htmlFor="active-patient">Pasien aktif</label><select id="active-patient" className="active-patient-select" value={selectedPatientId} disabled={active} onChange={(event) => setSelectedPatientId(event.target.value)}>{patients.map((patient) => <option key={patient.id} value={patient.id}>{patient.patientCode} · {patient.name}</option>)}</select><div className="ready-patient"><span className="patient-avatar" aria-hidden="true"><Hand size={20} /></span><div><span>Tangan terapi</span><strong>{selectedPatient?.targetHand === "KANAN" ? "Kanan" : "Kiri"} · {selectedPatient?.name}</strong></div></div></>}<Button variant="primary" className="start-button" onClick={startSession} disabled={!online || !selectedPatient}><Play size={19} fill="currentColor" />Mulai Sesi</Button>{!online && <p role="status">Perangkat harus Online untuk memulai sesi.</p>}</div>
           <aside className="simulator-panel"><div className="simulator-head"><div><span className="eyebrow">PANEL PENGEMBANG</span><h3>Mode Simulator</h3></div><span className="dev-label">DEV</span></div><p>Jalankan alur sensor virtual 5 Hz tanpa perangkat fisik.</p><div className="setting-label">Kecepatan simulasi</div><div className="speed-switch" role="group" aria-label="Kecepatan simulasi"><Button variant={speed === 1 ? "primary" : "quiet"} aria-pressed={speed === 1} onClick={() => setSpeed(1)}>1× <small>Real-time</small></Button><Button variant={speed === 5 ? "primary" : "quiet"} aria-pressed={speed === 5} onClick={() => setSpeed(5)}>5× <small>Fast-Test</small></Button></div><button className={`offline-switch ${disconnected ? "is-on" : ""}`} type="button" role="switch" aria-checked={disconnected} onClick={toggleDisconnect}><span className="switch-track"><span /></span><span><strong>Simulasi Koneksi Terputus</strong><small>{disconnected ? "Watchdog offline aktif" : "Uji banner watchdog 3 detik"}</small></span><WifiOff size={17} /></button></aside>
         </div>}
 

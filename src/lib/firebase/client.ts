@@ -1,6 +1,5 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
-import { getDatabase, type Database } from "firebase/database";
 import { getFirestore, type Firestore } from "firebase/firestore";
 
 const config = {
@@ -13,13 +12,19 @@ const config = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
+export const isFirebaseConfigured = Object.values(config).every(Boolean);
+
 export function getFirebaseApp(): FirebaseApp | null {
-  if (!Object.values(config).every(Boolean)) return null;
+  if (!isFirebaseConfigured) return null;
   return getApps().length ? getApp() : initializeApp(config);
 }
 
-export function getFirebaseServices(): { app: FirebaseApp; auth: Auth; database: Database; firestore: Firestore } | null {
+export function getFirebaseAuth(): Auth | null {
   const app = getFirebaseApp();
-  if (!app) return null;
-  return { app, auth: getAuth(app), database: getDatabase(app), firestore: getFirestore(app) };
+  return app ? getAuth(app) : null;
+}
+
+export function getFirebaseDb(): Firestore | null {
+  const app = getFirebaseApp();
+  return app ? getFirestore(app) : null;
 }
