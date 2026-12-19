@@ -32,12 +32,11 @@ function StageStepper({ state }: { state: SessionState }) {
   </ol>;
 }
 
-function StatusPill({ online, source }: { online: boolean; source: "simulator" | "rtdb" }) {
+function StatusPill({ online, source, batteryPct }: { online: boolean; source: "simulator" | "rtdb"; batteryPct: number | null }) {
   return <div className={`status-pill ${online ? "status-good" : "status-bad"}`} aria-live="polite">
     {online ? <Wifi size={15} /> : <WifiOff size={15} />}
     <span>{source === "rtdb" ? "ESP32 tg-01" : "Simulator Lokal"} · {online ? "Online" : "Offline"}</span>
-    <span className="status-divider" aria-hidden="true" />
-    <BatteryMedium size={15} /><span className="numeric">86%</span>
+    {batteryPct !== null && batteryPct > 0 && <><span className="status-divider" aria-hidden="true" /><BatteryMedium size={15} /><span className="numeric">{Math.round(batteryPct)}%</span></>}
   </div>;
 }
 
@@ -237,7 +236,7 @@ export default function Dashboard() {
     <header className="app-header">
       <div className="brand-row">
         <div className="brand-lockup"><div className="brand-mark" aria-hidden="true"><Activity size={22} /></div><div><h1>TREMOR-GRIP</h1><span>Workspace sesi terapi</span></div></div>
-        <div className="header-tools"><StatusPill online={online} source={dataSource} /><span className="session-pill"><span className="session-state-dot" />Sesi <strong>{live.state.replace("_", " ")}</strong><span className="session-divider">·</span><strong className="numeric">{duration}</strong></span><span className="patient-pill"><span>Pasien aktif</span><strong>{selectedPatient ? `${selectedPatient.patientCode} · ${selectedPatient.name}` : "Belum dipilih"}</strong></span></div>
+        <div className="header-tools"><StatusPill online={online} source={dataSource} batteryPct={dataSource === "rtdb" ? device.status?.batteryPct ?? null : null} /><span className="session-pill"><span className="session-state-dot" />Sesi <strong>{live.state.replace("_", " ")}</strong><span className="session-divider">·</span><strong className="numeric">{duration}</strong></span><span className="patient-pill"><span>Pasien aktif</span><strong>{selectedPatient ? `${selectedPatient.patientCode} · ${selectedPatient.name}` : "Belum dipilih"}</strong></span></div>
       </div>
       <AppNav />
       <div className="header-lower"><StageStepper state={live.state} /><div className="header-actions"><Button variant="danger" className="abort-button" onClick={resetSession} disabled={!active && live.state !== "SELESAI"}><RotateCcw size={15} />Abort / Reset</Button><Button variant="quiet" className="skip-button" onClick={skipStage} disabled={live.state === "SIAP" || live.state === "SELESAI"}><SkipForward size={15} />Loncat Tahap <span className="dev-label">Dev</span></Button>{active && <Button variant={disconnected ? "danger" : "quiet"} className="offline-header-button" onClick={toggleDisconnect}><WifiOff size={15} />{disconnected ? "Sambungkan" : "Uji Offline"}</Button>}</div></div>
