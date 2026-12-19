@@ -326,6 +326,10 @@ h1, h2 { text-wrap: balance; }
 .field-error, .login-error { color: var(--critical-text-strong); font-size: 12px; }
 .login-error { margin: 0 0 13px; }
 .login-submit { width: 100%; min-height: 48px; margin-top: 5px; }
+.login-divider { display: flex; align-items: center; gap: 12px; margin: 17px 0; color: var(--text-muted); font-size: 12px; }
+.login-divider::before, .login-divider::after { height: 1px; flex: 1; background: var(--card-border); content: ""; }
+.google-submit { display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: center; gap: 10px; }
+.google-submit:focus-visible { outline: 3px solid var(--axis-x); outline-offset: 2px; }
 .login-footer { position: absolute; right: 20px; bottom: 20px; left: 20px; max-width: 760px; margin-inline: auto; color: var(--text-muted); font-size: 11px; text-align: center; }
 .patients-shell { min-height: 100dvh; }
 .patients-main { padding: 32px 0 20px; }

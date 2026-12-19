@@ -114,7 +114,7 @@ export default function Dashboard() {
     if (!user) return;
     setPatientsLoading(true);
     try {
-      const list = await listPatients(user.uid, false);
+      const list = await listPatients(false);
       setPatients(list);
       setSelectedPatientId((current) => list.some((patient) => patient.id === current) ? current : list[0]?.id ?? "");
       setPatientsError(false);

@@ -12,9 +12,10 @@
 
 ## 3. Standar Cybersecurity Wajib
 1. **Dilarang Test Mode:** RTDB dan Firestore Security Rules WAJIB menolak akses tanpa autentikasi (`auth != null`).
-2. **Isolasi Akses (Anti-IDOR):**
-   - Firestore: Terapis hanya dapat membaca/mengubah dokumen pasien & sesi milik `therapistId == request.auth.uid` (atau role terapis terverifikasi via Custom Claims).
-   - RTDB: Akun perangkat ESP32 hanya memiliki izin `write` ke `/devices/{deviceId}/live` dan `/status`, serta `read` ke `/command`.
+2. **Isolasi Akses (Model B — Shared Clinic Patients):**
+   - Daftar pasien dan sesi dibagikan kepada seluruh terapis resmi klinik yang terdaftar di allowlist `allowedTherapists`. Terapis dapat masuk dengan Email/Password atau Google Sign-In; akun Google harus memiliki email terverifikasi.
+   - `therapistId` tetap disimpan sebagai audit trail pembuat awal dokumen, bukan pembatas akses antar-terapis.
+   - Perangkat ESP32 tetap terisolasi melalui `/deviceAuth/$deviceId` dan `/deviceUids`; izin perangkat ditentukan oleh pemetaan UID tersebut tanpa Custom Claims.
 3. **Validasi Input Ketat:** Semua form CRUD pasien dan payload sensor dari RTDB wajib divalidasi dengan skema **Zod** sebelum diproses/disimpan.
 4. **Manajemen Secret:** Kredensial Firebase Web disimpan di `.env.local` (prefix `NEXT_PUBLIC_`), tidak pernah di-commit ke Git. Kredensial Wi-Fi & akun perangkat ESP32 disimpan di file header lokal yang di-`.gitignore`.
 5. **Privasi Data Pasien:** Terapkan minimisasi data—tidak menyimpan NIK, alamat lengkap, atau rekam medis sensitif di luar parameter terapi.

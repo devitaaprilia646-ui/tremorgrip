@@ -8,10 +8,14 @@
       ".read": false,
       ".write": false
     },
+    "allowedTherapists": {
+      ".read": false,
+      ".write": false
+    },
     "devices": {
       "$deviceId": {
         "live": {
-          ".read": "auth != null && (!root.child('deviceUids').child(auth.uid).exists() || root.child('deviceAuth').child($deviceId).val() === auth.uid)",
+          ".read": "auth != null && auth.token.email != null && (auth.token.firebase.sign_in_provider === 'password' || auth.token.email_verified === true) && !root.child('deviceUids').child(auth.uid).exists() && root.child('allowedTherapists').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
           ".write": "auth != null && root.child('deviceAuth').child($deviceId).val() === auth.uid",
           ".validate": "newData.hasChildren(['state', 'elapsedMs', 'ax', 'ay', 'az', 'pitch', 'roll', 'gripPct', 'reps', 'holdMs', 'restCountdownMs', 'frequencyHz', 'oscillationMs2', 'stabilityScore', 'timestamp'])",
           "state": { ".validate": "newData.isString() && (newData.val() === 'SIAP' || newData.val() === 'KALIBRASI' || newData.val() === 'PRE_TEST' || newData.val() === 'LATIHAN' || newData.val() === 'ISTIRAHAT' || newData.val() === 'POST_TEST' || newData.val() === 'SELESAI')" },
@@ -32,7 +36,7 @@
           "$other": { ".validate": false }
         },
         "status": {
-          ".read": "auth != null && (!root.child('deviceUids').child(auth.uid).exists() || root.child('deviceAuth').child($deviceId).val() === auth.uid)",
+          ".read": "auth != null && auth.token.email != null && (auth.token.firebase.sign_in_provider === 'password' || auth.token.email_verified === true) && !root.child('deviceUids').child(auth.uid).exists() && root.child('allowedTherapists').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
           ".write": "auth != null && root.child('deviceAuth').child($deviceId).val() === auth.uid",
           ".validate": "newData.hasChildren(['online', 'lastSeen', 'batteryPct'])",
           "online": { ".validate": "newData.isBoolean()" },
@@ -41,7 +45,7 @@
           "$other": { ".validate": false }
         },
         "summary": {
-          ".read": "auth != null && (!root.child('deviceUids').child(auth.uid).exists() || root.child('deviceAuth').child($deviceId).val() === auth.uid)",
+          ".read": "auth != null && auth.token.email != null && (auth.token.firebase.sign_in_provider === 'password' || auth.token.email_verified === true) && !root.child('deviceUids').child(auth.uid).exists() && root.child('allowedTherapists').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
           ".write": "auth != null && root.child('deviceAuth').child($deviceId).val() === auth.uid",
           ".validate": "newData.hasChildren(['preTest', 'training', 'postTest']) && newData.child('preTest').hasChildren(['frequencyHz', 'oscillationMs2', 'stabilityScore', 'avgAbsPitchDeg', 'avgGripPct']) && newData.child('training').hasChildren(['targetReps', 'completedReps', 'durationMs']) && newData.child('postTest').hasChildren(['frequencyHz', 'oscillationMs2', 'stabilityScore', 'avgAbsPitchDeg', 'avgGripPct'])",
           "preTest": {
@@ -69,8 +73,8 @@
           "$other": { ".validate": false }
         },
         "command": {
-          ".read": "auth != null && (!root.child('deviceUids').child(auth.uid).exists() || root.child('deviceAuth').child($deviceId).val() === auth.uid)",
-          ".write": "auth != null && !root.child('deviceUids').child(auth.uid).exists()",
+          ".read": "(auth != null && auth.token.email != null && (auth.token.firebase.sign_in_provider === 'password' || auth.token.email_verified === true) && !root.child('deviceUids').child(auth.uid).exists() && root.child('allowedTherapists').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true) || (auth != null && root.child('deviceAuth').child($deviceId).val() === auth.uid)",
+          ".write": "auth != null && auth.token.email != null && (auth.token.firebase.sign_in_provider === 'password' || auth.token.email_verified === true) && !root.child('deviceUids').child(auth.uid).exists() && root.child('allowedTherapists').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
           ".validate": "newData.hasChildren(['action', 'sessionId', 'issuedAt'])",
           "action": { ".validate": "newData.isString() && (newData.val() === 'IDLE' || newData.val() === 'START' || newData.val() === 'ABORT')" },
           "sessionId": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 128" },

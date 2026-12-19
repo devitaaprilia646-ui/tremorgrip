@@ -31,7 +31,7 @@ function PatientsContent() {
     if (!user) return;
     setLoading(true); setError("");
     try {
-      const [activeList, archivedList] = await Promise.all([listPatients(user.uid, false), listPatients(user.uid, true)]);
+      const [activeList, archivedList] = await Promise.all([listPatients(false), listPatients(true)]);
       setActivePatients(activeList); setArchivedPatients(archivedList);
     } catch {
       setError("Daftar pasien tidak dapat dimuat. Periksa koneksi dan izin Firebase, lalu coba lagi.");
@@ -87,7 +87,7 @@ function PatientsContent() {
     <a className="skip-link" href="#patients-main">Lewati ke daftar pasien</a>
     <header className="app-header"><div className="brand-row"><div className="brand-lockup"><div className="brand-mark" aria-hidden="true">TG</div><div><h1>TREMOR-GRIP</h1><span>Workspace sesi terapi</span></div></div><AppNav /></div></header>
     <main id="patients-main" className="patients-main">
-      <div className="patients-heading"><div><span className="eyebrow">DATA TERAPI</span><h2>Pasien</h2><p>Kelola profil pasien dan status arsipnya.</p></div><Button variant="primary" className="patient-action" onClick={() => openEditor("new")}>Tambah Pasien</Button></div>
+      <div className="patients-heading"><div><span className="eyebrow">DATA TERAPI</span><h2>Pasien klinik</h2><p>Daftar bersama tim terapis; kelola profil dan status arsip pasien.</p></div><Button variant="primary" className="patient-action" onClick={() => openEditor("new")}>Tambah Pasien</Button></div>
       <section className="patients-surface" aria-label="Daftar pasien">
         <div className="patient-toolbar"><div className="patient-tabs" role="group" aria-label="Status pasien">
           <button type="button" aria-pressed={!archived} className={!archived ? "is-selected" : ""} onClick={() => setArchived(false)}>Aktif <span className="numeric">{activePatients.length}</span></button>
