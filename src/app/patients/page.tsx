@@ -22,10 +22,13 @@ function PatientsContent() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<Patient | null | "new">(null);
+  const [archiveTarget, setArchiveTarget] = useState<Patient | null>(null);
+  const [archiving, setArchiving] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const archiveDialogRef = useRef<HTMLDialogElement>(null);
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -43,6 +46,10 @@ function PatientsContent() {
     if (editing && !dialogRef.current?.open) dialogRef.current?.showModal();
     if (!editing && dialogRef.current?.open) dialogRef.current.close();
   }, [editing]);
+  useEffect(() => {
+    if (archiveTarget && !archiveDialogRef.current?.open) archiveDialogRef.current?.showModal();
+    if (!archiveTarget && archiveDialogRef.current?.open) archiveDialogRef.current.close();
+  }, [archiveTarget]);
   const patients = archived ? archivedPatients : activePatients;
   const visible = useMemo(() => {
     const term = search.trim().toLocaleLowerCase("id");
@@ -73,10 +80,13 @@ function PatientsContent() {
   const openEditor = (patient: Patient | "new") => {
     setEditing(patient); setFieldErrors({}); setFormError("");
   };
-  const handleArchive = async (patient: Patient) => {
-    if (!window.confirm(`Arsipkan ${patient.name} (${patient.patientCode})? Riwayat sesi tetap aman dan pasien dapat dipulihkan kapan saja.`)) return;
-    try { await archivePatient(patient.id); await load(); }
+  const handleArchive = (patient: Patient) => setArchiveTarget(patient);
+  const confirmArchive = async () => {
+    if (!archiveTarget) return;
+    setArchiving(true);
+    try { await archivePatient(archiveTarget.id); setArchiveTarget(null); await load(); }
     catch { setError("Pasien tidak dapat diarsipkan. Periksa koneksi lalu coba lagi."); }
+    finally { setArchiving(false); }
   };
   const handleRestore = async (patient: Patient) => {
     try { await restorePatient(patient.id); await load(); }
@@ -101,7 +111,7 @@ function PatientsContent() {
       </section>
     </main>
     <footer className="login-footer patients-footer">TREMOR-GRIP membantu pemantauan latihan genggaman; bukan alat diagnosis medis atau penentu tingkat keparahan tremor.</footer>
-    {editing && <dialog ref={dialogRef} className="patient-dialog" aria-labelledby="patient-dialog-title" onCancel={(event) => { event.preventDefault(); setEditing(null); }}><div className="dialog-heading"><div><span className="eyebrow">PROFIL PASIEN</span><h2 id="patient-dialog-title">{editing === "new" ? "Tambah pasien" : "Edit pasien"}</h2></div><button type="button" className="dialog-close" aria-label="Tutup dialog" onClick={() => setEditing(null)}>×</button></div>
+    {editing && <dialog ref={dialogRef} className="patient-dialog m-auto" aria-labelledby="patient-dialog-title" onCancel={(event) => { event.preventDefault(); setEditing(null); }}><div className="dialog-heading"><div><span className="eyebrow">PROFIL PASIEN</span><h2 id="patient-dialog-title">{editing === "new" ? "Tambah pasien" : "Edit pasien"}</h2></div><button type="button" className="dialog-close" aria-label="Tutup dialog" onClick={() => setEditing(null)}>×</button></div>
       <form onSubmit={save} noValidate><div className="patient-form-grid">
         <FormField label="Kode pasien" name="patientCode" error={fieldErrors.patientCode} defaultValue={editing === "new" ? blank.patientCode : editing.patientCode} placeholder="PSN-001…" />
         <FormField label="Nama / inisial" name="name" error={fieldErrors.name} defaultValue={editing === "new" ? blank.name : editing.name} placeholder="Nama atau inisial pasien…" />
@@ -111,6 +121,7 @@ function PatientsContent() {
         <label className="form-field form-notes"><span>Catatan <small>(opsional)</small></span><textarea name="notes" autoComplete="off" maxLength={500} defaultValue={editing === "new" ? "" : editing.notes} /><small>Maksimal 500 karakter.</small>{fieldErrors.notes && <small className="field-error">{fieldErrors.notes}</small>}</label>
       </div>{formError && <p className="login-error" role="alert">{formError}</p>}<div className="dialog-actions"><Button variant="secondary" type="button" className="patient-action" onClick={() => setEditing(null)}>Batal</Button><Button variant="primary" type="submit" className="patient-action" disabled={saving}>{saving ? "Menyimpan…" : "Simpan pasien"}</Button></div></form>
     </dialog>}
+    {archiveTarget && <dialog ref={archiveDialogRef} className="patient-dialog m-auto archive-dialog" aria-labelledby="archive-dialog-title" onCancel={(event) => { event.preventDefault(); setArchiveTarget(null); }}><div className="dialog-heading"><span className="eyebrow">ARSIP PASIEN</span><h2 id="archive-dialog-title">Arsipkan {archiveTarget.patientCode}?</h2></div><p>{archiveTarget.name} akan disembunyikan dari daftar aktif. Riwayat sesi tetap tersedia dan pasien dapat dipulihkan.</p><div className="dialog-actions"><Button variant="secondary" className="patient-action" disabled={archiving} onClick={() => setArchiveTarget(null)}>Batal</Button><Button variant="danger" className="patient-action" disabled={archiving} onClick={() => void confirmArchive()}>{archiving ? "Mengarsipkan…" : "Arsipkan pasien"}</Button></div></dialog>}
   </div>;
 }
 

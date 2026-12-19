@@ -47,7 +47,9 @@
         "summary": {
           ".read": "auth != null && auth.token.email != null && (auth.token.firebase.sign_in_provider === 'password' || auth.token.email_verified === true) && !root.child('deviceUids').child(auth.uid).exists() && root.child('allowedTherapists').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
           ".write": "auth != null && root.child('deviceAuth').child($deviceId).val() === auth.uid",
-          ".validate": "newData.hasChildren(['preTest', 'training', 'postTest']) && newData.child('preTest').hasChildren(['frequencyHz', 'oscillationMs2', 'stabilityScore', 'avgAbsPitchDeg', 'avgGripPct']) && newData.child('training').hasChildren(['targetReps', 'completedReps', 'durationMs']) && newData.child('postTest').hasChildren(['frequencyHz', 'oscillationMs2', 'stabilityScore', 'avgAbsPitchDeg', 'avgGripPct'])",
+          ".validate": "newData.hasChildren(['sessionId', 'computedAt', 'preTest', 'training', 'postTest']) && newData.child('sessionId').isString() && newData.child('computedAt').isNumber() && newData.child('preTest').hasChildren(['frequencyHz', 'oscillationMs2', 'stabilityScore', 'avgAbsPitchDeg', 'avgGripPct']) && newData.child('training').hasChildren(['targetReps', 'completedReps', 'durationMs']) && newData.child('postTest').hasChildren(['frequencyHz', 'oscillationMs2', 'stabilityScore', 'avgAbsPitchDeg', 'avgGripPct'])",
+          "sessionId": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 128" },
+          "computedAt": { ".validate": "newData.isNumber() && newData.val() >= 0" },
           "preTest": {
             "frequencyHz": { ".validate": "newData.isNumber() && newData.val() >= 0" },
             "oscillationMs2": { ".validate": "newData.isNumber() && newData.val() >= 0" },

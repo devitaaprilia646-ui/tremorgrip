@@ -54,6 +54,7 @@ export const SessionSchema = z.object({
   training: TrainingSummarySchema,
   postTest: StageMetricsSchema,
   deltas: SessionDeltasSchema,
+  source: z.enum(["esp32_100hz", "client_5hz_fallback"]),
 }).strict();
 
 export const WaveformSampleSchema = z.object({

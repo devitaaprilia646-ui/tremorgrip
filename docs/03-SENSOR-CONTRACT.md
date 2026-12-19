@@ -55,3 +55,7 @@
 3. Tambahkan state `ISTIRAHAT`: setelah repetisi ke-10, tunggu `nilaiFSR <= 400` lalu countdown 5.000 ms sebelum masuk `POST_TEST`.
 4. Catat `trainingDurationMs` sejak `LATIHAN` dimulai hingga repetisi ke-10 selesai.
 5. Pisahkan pembacaan sensor 100 Hz (Core 1) dan pengiriman Firebase RTDB 5 Hz (Core 0) via FreeRTOS.
+
+
+## 5. Ringkasan Sesi Final (Node Opsional)
+ESP32 dapat menulis ringkasan final otoritatif dari sampling 100 Hz ke `/devices/{deviceId}/summary` dengan `sessionId`, `preTest`, `training`, `postTest`, dan `computedAt`. Skema `status`, `command`, dan `live` di atas tidak berubah. `stageAccumulator.ts` di web menjadi fallback deterministik saat offline/simulator atau ketika `/summary` belum tersedia.

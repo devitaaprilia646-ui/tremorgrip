@@ -7,9 +7,10 @@ TREMOR-GRIP adalah aplikasi web klinis untuk memantau dan mengevaluasi latihan r
 - **Terapis / Operator:** Mengoperasikan dashboard dari laptop/desktop, mengelola data pasien, memulai sesi, memantau sinyal real-time, dan mengevaluasi hasil Pre-Test vs Post-Test.
 
 ## 3. Fitur Wajib (MVP)
-1. **Autentikasi Terapis:** Login/Logout via Firebase Authentication (Email & Password).
+1. **Autentikasi Terapis:** Login/Logout via Firebase Authentication menggunakan Email & Password atau Google Sign-In. Kedua metode hanya tersedia bagi email yang terdaftar dalam allowlist klinik `allowedTherapists`; akun Google wajib memiliki email terverifikasi.
 2. **Manajemen Pasien (CRUD + Soft Delete):**
    - Tambah, lihat, ubah data pasien (Kode Pasien, Nama/Inisial, Usia, Jenis Kelamin, Tangan Terapi, Catatan).
+   - **Model B (Shared Clinic Patients):** Seluruh terapis resmi dalam tim berbagi daftar pasien dan riwayat terapi yang sama; `therapistId` mencatat pembuat/pelaksana sebagai audit trail, bukan pembatas akses.
    - **Soft Delete:** Menghapus pasien hanya mengubah status `isArchived = true` agar riwayat sesi tidak hilang/rusak. Tersedia tab/filter untuk melihat atau memulihkan pasien terarsip.
 3. **Dashboard Sesi Real-Time (State-Driven UI):**
    - Indikator status perangkat (Online/Offline berbasis heartbeat), pilih pasien aktif, tombol Start/Abort sesi.

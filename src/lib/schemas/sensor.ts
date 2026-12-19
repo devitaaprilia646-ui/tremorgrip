@@ -43,6 +43,8 @@ export const LiveTelemetrySchema = z.object({
 }).strict();
 
 export const DeviceSummarySchema = z.object({
+  sessionId: z.string().min(1),
+  computedAt: z.number().int().nonnegative(),
   preTest: z.object({
     frequencyHz: z.number().nonnegative(),
     oscillationMs2: z.number().nonnegative(),
@@ -71,6 +73,7 @@ export const RtdbDeviceSchema = z.object({
 }).strict();
 
 export type SessionState = z.infer<typeof SessionStateSchema>;
+export type CommandAction = z.infer<typeof CommandActionSchema>;
 export type DeviceStatus = z.infer<typeof DeviceStatusSchema>;
 export type DeviceCommand = z.infer<typeof DeviceCommandSchema>;
 export type LiveTelemetry = z.infer<typeof LiveTelemetrySchema>;

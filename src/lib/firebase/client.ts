@@ -1,6 +1,7 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
+import { getDatabase, type Database } from "firebase/database";
 
 const config = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -27,4 +28,14 @@ export function getFirebaseAuth(): Auth | null {
 export function getFirebaseDb(): Firestore | null {
   const app = getFirebaseApp();
   return app ? getFirestore(app) : null;
+}
+
+export function getFirebaseRtdb(): Database | null {
+  const app = getFirebaseApp();
+  return app ? getDatabase(app) : null;
+}
+
+export function rtdb(): Database | null {
+  const app = getFirebaseApp();
+  return app ? getDatabase(app) : null;
 }

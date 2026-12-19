@@ -33,7 +33,8 @@ export default function LoginPage() {
   useEffect(() => {
     setDark(document.documentElement.dataset.theme === "dark");
     if (!loading && user) router.replace("/dashboard");
-  }, [loading, user, router]);
+    if (authError) { setBusy(false); setGoogleBusy(false); }
+  }, [loading, user, authError, router]);
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -55,7 +56,6 @@ export default function LoginPage() {
     } catch (cause) {
       const code = typeof cause === "object" && cause && "code" in cause ? String(cause.code) : "";
       setError(authMessages[code] ?? "Tidak dapat masuk. Periksa kredensial dan coba lagi.");
-    } finally {
       setBusy(false);
     }
   };
@@ -78,7 +78,6 @@ export default function LoginPage() {
       await signInWithGoogle();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Tidak dapat masuk dengan Google. Coba lagi.");
-    } finally {
       setGoogleBusy(false);
     }
   };
@@ -94,12 +93,12 @@ export default function LoginPage() {
       <form onSubmit={onSubmit} noValidate>
         <div className="form-field"><label htmlFor="email">Email</label><input id="email" name="email" type="email" autoComplete="username" spellCheck={false} value={email} onChange={(event) => setEmail(event.target.value)} aria-invalid={!!fieldErrors.email} aria-describedby={fieldErrors.email ? "email-error" : undefined} />{fieldErrors.email && <span id="email-error" className="field-error">{fieldErrors.email}</span>}</div>
         <div className="form-field"><label htmlFor="password">Kata sandi</label><div className="password-field"><input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} aria-invalid={!!fieldErrors.password} aria-describedby={fieldErrors.password ? "password-error" : undefined} /><button type="button" className="password-toggle" aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"} onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>{fieldErrors.password && <span id="password-error" className="field-error">{fieldErrors.password}</span>}</div>
-        <Button variant="primary" type="submit" className="login-submit" disabled={busy}>{busy ? "Memeriksa akun…" : "Masuk"}</Button>
+        <Button variant="primary" type="submit" className="login-submit" disabled={busy || loading || !!user}>{busy || loading || user ? "Memeriksa akun…" : "Masuk"}</Button>
       </form>
       <div className="login-divider" role="separator" aria-label="atau"><span aria-hidden="true">atau</span></div>
-      <Button variant="secondary" className="google-submit" onClick={() => void onGoogleSignIn()} disabled={busy || googleBusy || !isConfigured}>
+      <Button variant="secondary" className="google-submit" onClick={() => void onGoogleSignIn()} disabled={busy || googleBusy || loading || !!user || !isConfigured}>
         <svg aria-hidden="true" viewBox="0 0 48 48" width="20" height="20"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.8 6-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.7-5.1c-1.8 1.2-4 2-6.8 2-5.2 0-9.6-3.5-11.2-8.2H5.9v5.3A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.8 27.9a12 12 0 0 1 0-7.8v-5.3H5.9a20 20 0 0 0 0 18.4l6.9-5.3Z"/><path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.9-5.9A19.6 19.6 0 0 0 24 4 20 20 0 0 0 5.9 14.8l6.9 5.3C14.4 15.4 18.8 11.9 24 11.9Z"/></svg>
-        {googleBusy ? "Menghubungkan ke Google…" : "Masuk dengan Google"}
+        {googleBusy || loading || user ? "Memeriksa akun…" : "Masuk dengan Google"}
       </Button>
     </section>
     <footer className="login-footer">TREMOR-GRIP membantu pemantauan latihan genggaman; bukan alat diagnosis medis atau penentu tingkat keparahan tremor.</footer>

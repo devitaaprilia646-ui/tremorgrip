@@ -37,10 +37,7 @@ service cloud.firestore {
 
       match /waveforms/{stage} {
         allow read: if isAllowedTherapist();
-        allow create: if isAllowedTherapist()
-          && request.resource.data.therapistId == request.auth.uid;
-        allow update: if isAllowedTherapist()
-          && request.resource.data.therapistId == resource.data.therapistId;
+        allow create, update: if isAllowedTherapist();
         allow delete: if false;
       }
     }

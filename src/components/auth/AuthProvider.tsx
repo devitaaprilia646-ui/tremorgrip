@@ -38,6 +38,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const email = nextUser.email?.toLowerCase();
       const db = getFirebaseDb();
       try {
+        if (nextUser.providerData.some((provider) => provider.providerId === "google.com") && !nextUser.emailVerified) {
+          setUser(null);
+          await signOut(auth);
+          setAuthError("Akun Google harus memiliki email terverifikasi.");
+          return;
+        }
         const allowed = email && db && (await getDoc(doc(db, "allowedTherapists", email))).exists();
         if (!allowed) {
           setUser(null);

@@ -28,7 +28,7 @@ export default function AppNav() {
     <div className="app-nav-links">
       <Link href="/dashboard" aria-current={pathname === "/dashboard" ? "page" : undefined}>Dashboard</Link>
       <Link href="/patients" aria-current={pathname === "/patients" ? "page" : undefined}>Pasien</Link>
-      <button type="button" className="nav-disabled" disabled aria-disabled="true">Riwayat <small>Sprint 3</small></button>
+      <Link href="/history" aria-current={pathname.startsWith("/history") || pathname.startsWith("/sessions/") ? "page" : undefined}>Riwayat</Link>
     </div>
     <div className="app-nav-user"><span title={user?.email ?? undefined}>{user?.email}</span>
       <Button variant="quiet" className="nav-action" onClick={toggleTheme} aria-label={dark ? "Aktifkan tema terang" : "Aktifkan tema gelap"}>{dark ? <Sun size={18} /> : <Moon size={18} />}<span>{dark ? "Terang" : "Gelap"}</span></Button>
