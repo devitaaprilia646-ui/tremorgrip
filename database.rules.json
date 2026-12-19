@@ -1,0 +1,83 @@
+{
+  "rules": {
+    "deviceAuth": {
+      ".read": false,
+      ".write": false
+    },
+    "deviceUids": {
+      ".read": false,
+      ".write": false
+    },
+    "devices": {
+      "$deviceId": {
+        "live": {
+          ".read": "auth != null && (!root.child('deviceUids').child(auth.uid).exists() || root.child('deviceAuth').child($deviceId).val() === auth.uid)",
+          ".write": "auth != null && root.child('deviceAuth').child($deviceId).val() === auth.uid",
+          ".validate": "newData.hasChildren(['state', 'elapsedMs', 'ax', 'ay', 'az', 'pitch', 'roll', 'gripPct', 'reps', 'holdMs', 'restCountdownMs', 'frequencyHz', 'oscillationMs2', 'stabilityScore', 'timestamp'])",
+          "state": { ".validate": "newData.isString() && (newData.val() === 'SIAP' || newData.val() === 'KALIBRASI' || newData.val() === 'PRE_TEST' || newData.val() === 'LATIHAN' || newData.val() === 'ISTIRAHAT' || newData.val() === 'POST_TEST' || newData.val() === 'SELESAI')" },
+          "elapsedMs": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+          "ax": { ".validate": "newData.isNumber() && newData.val() >= -100 && newData.val() <= 100" },
+          "ay": { ".validate": "newData.isNumber() && newData.val() >= -100 && newData.val() <= 100" },
+          "az": { ".validate": "newData.isNumber() && newData.val() >= -100 && newData.val() <= 100" },
+          "pitch": { ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180" },
+          "roll": { ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180" },
+          "gripPct": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+          "reps": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 10" },
+          "holdMs": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+          "restCountdownMs": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000" },
+          "frequencyHz": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 50" },
+          "oscillationMs2": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+          "stabilityScore": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+          "timestamp": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+          "$other": { ".validate": false }
+        },
+        "status": {
+          ".read": "auth != null && (!root.child('deviceUids').child(auth.uid).exists() || root.child('deviceAuth').child($deviceId).val() === auth.uid)",
+          ".write": "auth != null && root.child('deviceAuth').child($deviceId).val() === auth.uid",
+          ".validate": "newData.hasChildren(['online', 'lastSeen', 'batteryPct'])",
+          "online": { ".validate": "newData.isBoolean()" },
+          "lastSeen": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+          "batteryPct": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+          "$other": { ".validate": false }
+        },
+        "summary": {
+          ".read": "auth != null && (!root.child('deviceUids').child(auth.uid).exists() || root.child('deviceAuth').child($deviceId).val() === auth.uid)",
+          ".write": "auth != null && root.child('deviceAuth').child($deviceId).val() === auth.uid",
+          ".validate": "newData.hasChildren(['preTest', 'training', 'postTest']) && newData.child('preTest').hasChildren(['frequencyHz', 'oscillationMs2', 'stabilityScore', 'avgAbsPitchDeg', 'avgGripPct']) && newData.child('training').hasChildren(['targetReps', 'completedReps', 'durationMs']) && newData.child('postTest').hasChildren(['frequencyHz', 'oscillationMs2', 'stabilityScore', 'avgAbsPitchDeg', 'avgGripPct'])",
+          "preTest": {
+            "frequencyHz": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+            "oscillationMs2": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+            "stabilityScore": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+            "avgAbsPitchDeg": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+            "avgGripPct": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+            "$other": { ".validate": false }
+          },
+          "training": {
+            "targetReps": { ".validate": "newData.isNumber() && newData.val() === 10" },
+            "completedReps": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 10" },
+            "durationMs": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+            "$other": { ".validate": false }
+          },
+          "postTest": {
+            "frequencyHz": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+            "oscillationMs2": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+            "stabilityScore": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+            "avgAbsPitchDeg": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+            "avgGripPct": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+            "$other": { ".validate": false }
+          },
+          "$other": { ".validate": false }
+        },
+        "command": {
+          ".read": "auth != null && (!root.child('deviceUids').child(auth.uid).exists() || root.child('deviceAuth').child($deviceId).val() === auth.uid)",
+          ".write": "auth != null && !root.child('deviceUids').child(auth.uid).exists()",
+          ".validate": "newData.hasChildren(['action', 'sessionId', 'issuedAt'])",
+          "action": { ".validate": "newData.isString() && (newData.val() === 'IDLE' || newData.val() === 'START' || newData.val() === 'ABORT')" },
+          "sessionId": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 128" },
+          "issuedAt": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}
