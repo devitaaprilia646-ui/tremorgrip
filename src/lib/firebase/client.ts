@@ -13,7 +13,10 @@ const config = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-export const isFirebaseConfigured = Object.values(config).every(Boolean);
+export const missingFirebaseEnvVars = Object.entries(config)
+  .filter(([, value]) => !value)
+  .map(([key]) => `NEXT_PUBLIC_FIREBASE_${key === "databaseURL" ? "DATABASE_URL" : key.replace(/[A-Z]/g, (letter) => `_${letter}`).toUpperCase()}`);
+export const isFirebaseConfigured = missingFirebaseEnvVars.length === 0;
 
 export function getFirebaseApp(): FirebaseApp | null {
   if (!isFirebaseConfigured) return null;

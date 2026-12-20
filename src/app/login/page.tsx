@@ -6,6 +6,7 @@ import { Activity, Eye, EyeOff, Moon, Sun } from "lucide-react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { missingFirebaseEnvVars } from "@/lib/firebase/client";
 
 const loginSchema = z.object({ email: z.string().trim().email("Masukkan alamat email yang valid."), password: z.string().min(1, "Masukkan kata sandi.") });
 const authMessages: Record<string, string> = {
@@ -88,7 +89,7 @@ export default function LoginPage() {
       <div className="login-brand"><span className="brand-mark" aria-hidden="true"><Activity size={22} /></span><div><strong>TREMOR-GRIP</strong><span>Workspace terapi genggaman</span></div></div>
       <p className="eyebrow">AKSES TERAPIS</p><h1 id="login-title">Masuk ke workspace</h1>
       <p className="login-intro">Gunakan akun terapis untuk mengelola pasien dan menjalankan sesi.</p>
-      {!isConfigured && <div className="config-notice" role="status"><strong>Firebase belum dikonfigurasi</strong><span>Isi variabel NEXT_PUBLIC_FIREBASE_* pada .env.local, lalu mulai ulang server.</span></div>}
+      {!isConfigured && <div className="config-notice" role="status"><strong>Firebase belum dikonfigurasi</strong><span>Isi variabel berikut di Environment Variables Vercel (atau .env.local), lalu deploy ulang: {missingFirebaseEnvVars.join(", ")}.</span></div>}
       {(error || authError) && <p className="login-error" role="alert">{error || authError}</p>}
       <form onSubmit={onSubmit} noValidate>
         <div className="form-field"><label htmlFor="email">Email</label><input id="email" name="email" type="email" autoComplete="username" spellCheck={false} value={email} onChange={(event) => setEmail(event.target.value)} aria-invalid={!!fieldErrors.email} aria-describedby={fieldErrors.email ? "email-error" : undefined} />{fieldErrors.email && <span id="email-error" className="field-error">{fieldErrors.email}</span>}</div>
