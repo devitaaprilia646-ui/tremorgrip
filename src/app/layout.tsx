@@ -12,5 +12,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="id" data-theme="light" className={`${plusJakartaSans.variable} ${jetBrainsMono.variable}`}><head><link rel="icon" href="data:," /></head><body><AuthProvider>{children}</AuthProvider></body></html>;
+  return <html lang="id" data-theme="light" className={`${plusJakartaSans.variable} ${jetBrainsMono.variable}`}><body><AuthProvider>{children}</AuthProvider></body></html>;
 }

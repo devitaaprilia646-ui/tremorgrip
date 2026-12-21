@@ -492,3 +492,76 @@ h1, h2 { text-wrap: balance; }
 .wave-key-pre { background: var(--axis-x); } .wave-key-post { background: var(--axis-y); }
 .is-disabled { opacity: .55; pointer-events: none; }
 @media (max-width: 680px) { .history-list .patient-table-wrap { display: block; overflow: visible; } .history-list .patient-table { display: none; } .history-mobile { display: grid; gap: 8px; border-bottom: 1px solid var(--card-border); padding: 14px 2px; font-size: 12px; overflow-wrap: anywhere; } .history-mobile a { min-height: 48px; display: inline-flex; align-items: center; } }
+
+/* Static ambient light and glass surfaces keep the clinical data in front. */
+:root { --primary-gradient: linear-gradient(135deg, #075985 0%, #5b21b6 54%, #9d174d 100%); --primary-button-text: #fff; --glass-fill: rgba(255,255,255,.76); --glass-edge: rgba(255,255,255,.65); --glass-highlight: inset 0 1px 1px rgba(255,255,255,.7); --glass-shadow: 0 14px 38px rgba(48,62,116,.10), 0 3px 10px rgba(48,62,116,.06); }
+[data-theme="dark"] { --glass-fill: rgba(15,23,42,.72); --glass-edge: rgba(255,255,255,.14); --glass-highlight: inset 0 1px 0 rgba(255,255,255,.12); --glass-shadow: 0 16px 42px rgba(0,0,0,.28), 0 3px 12px rgba(0,0,0,.16); }
+body { position: relative; isolation: isolate; background: var(--page-fallback); }
+body::before { position: fixed; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 10% 5%, rgba(125,211,252,.27), transparent 42%), radial-gradient(ellipse at 88% 14%, rgba(196,181,253,.25), transparent 40%), radial-gradient(ellipse at 55% 92%, rgba(249,168,212,.20), transparent 46%); content: ""; }
+[data-theme="dark"] body::before { background: radial-gradient(ellipse at 10% 5%, rgba(30,64,110,.38), transparent 43%), radial-gradient(ellipse at 88% 14%, rgba(76,48,110,.27), transparent 42%), radial-gradient(ellipse at 55% 92%, rgba(89,39,78,.20), transparent 46%); }
+.glass-surface, .glass-nav { border: 1px solid var(--glass-edge); background: var(--glass-fill); box-shadow: var(--glass-highlight), var(--glass-shadow); backdrop-filter: blur(12px) saturate(140%); }
+.glass-canvas-card { isolation: isolate; contain: paint layout; border: 1px solid var(--glass-edge); background: color-mix(in srgb, var(--glass-fill) 86%, white); box-shadow: var(--glass-highlight), var(--glass-shadow); }
+@media (min-width: 768px) { .glass-surface, .glass-nav { backdrop-filter: blur(20px) saturate(160%); } }
+.app-header { position: sticky; top: 12px; z-index: 40; display: flex; min-height: 76px; align-items: center; justify-content: space-between; gap: 12px; margin: 12px auto 0; border: 1px solid var(--glass-edge); border-radius: 18px; padding: 10px 14px; background: var(--glass-fill); box-shadow: var(--glass-highlight), var(--glass-shadow); backdrop-filter: blur(12px) saturate(140%); }
+.brand-row { display: contents; }
+.app-header > .brand-lockup, .app-header .brand-lockup { gap: 9px; }
+.brand-mark { border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 1px rgba(255,255,255,.65), 0 3px 8px rgba(34,45,94,.13); color: #172554; }
+.brand-lockup h1 { background-image: linear-gradient(90deg,#0369a1,#4f46e5,#9333ea); font-size: 18px; }
+[data-theme="dark"] .brand-lockup h1 { background-image: linear-gradient(90deg,#bae6fd,#ddd6fe,#fbcfe8); }
+.app-nav { flex: 1; }
+.app-nav-links { justify-content: center; border: 1px solid var(--glass-edge); border-radius: 999px; padding: 3px; background: var(--surface-soft); }
+.app-nav-links a { min-height: 48px; border-radius: 999px; padding-inline: 15px; transition: color 160ms ease, background-color 160ms ease, box-shadow 160ms ease; }
+.app-nav-links a:hover, .app-nav-links a[aria-current="page"] { background: var(--surface-raised); box-shadow: 0 2px 8px rgba(35,48,97,.10); color: var(--text-primary); }
+.app-nav-user { gap: 5px; }
+.app-nav-user > span { max-width: 180px; border-radius: 999px; padding: 8px 12px; background: var(--surface-soft); }
+.nav-action { border-radius: 999px; transition: color 160ms ease, background-color 160ms ease; }
+.theme-toggle { width: 48px; padding: 8px; }
+.theme-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.app-nav-user .button-secondary { border-color: var(--glass-edge); border-radius: 999px; }
+.button { transition: color 160ms ease, background-color 160ms ease, box-shadow 160ms ease, border-color 160ms ease; }
+.button:hover:not(:disabled) { filter: brightness(.98); transform: none; }
+.button:active:not(:disabled) { transform: none; }
+.button-primary { background: var(--primary-gradient); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 7px 18px rgba(91,33,182,.22); }
+.button-primary:disabled { color: rgba(255,255,255,.92); filter: grayscale(.24); }
+.main-content, .patients-main { padding-top: 24px; }
+.session-surface, .patients-surface, .login-card { border-color: var(--glass-edge); border-radius: 24px; background: var(--glass-fill); box-shadow: var(--glass-highlight), var(--glass-shadow); backdrop-filter: blur(12px) saturate(140%); }
+.chart-panel { border-radius: 18px; }
+.session-dock { display: grid; gap: 12px; margin-bottom: 18px; border-radius: 18px; padding: 14px; }
+.dock-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dock-status .status-pill, .dock-status .session-pill, .dock-status .patient-pill { min-height: 36px; }
+.dock-status .patient-pill { flex-direction: row; align-items: center; gap: 7px; }
+.patient-pill strong { max-width: min(45vw, 260px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.session-dock .stepper { margin: 0; }
+.session-dock .header-actions { margin: 0; }
+.speed-switch { gap: 0; overflow: hidden; border: 1px solid var(--glass-edge); border-radius: 14px; padding: 3px; background: var(--surface-soft); }
+.speed-switch .button { min-height: 48px; border: 0; border-radius: 11px; background: transparent; color: var(--text-primary); }
+.speed-switch .button[aria-pressed="true"] { background: var(--surface-raised); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 2px 8px rgba(35,48,97,.12); }
+.speed-switch .button-primary { color: var(--text-primary); }
+.login-card { max-width: 460px; }
+.login-brand .brand-mark { border: 1px solid var(--glass-edge); border-radius: 16px; box-shadow: inset 0 1px 1px rgba(255,255,255,.65), 0 3px 8px rgba(34,45,94,.13); }
+.login-brand strong { background-image: linear-gradient(90deg,#0369a1,#4f46e5,#9333ea); background-clip: text; color: transparent; }
+[data-theme="dark"] .login-brand strong { background-image: linear-gradient(90deg,#bae6fd,#ddd6fe,#fbcfe8); }
+@media (min-width: 768px) { .session-surface, .patients-surface, .login-card { backdrop-filter: blur(20px) saturate(160%); } }
+@media (max-width: 760px) {
+  .dashboard-shell { width: min(100% - 24px, 600px); }
+  .app-header { min-height: 0; flex-wrap: wrap; gap: 8px; padding: 10px; }
+  .app-header > .brand-lockup, .app-header .brand-lockup { flex: 1 1 auto; }
+  .brand-mark { width: 38px; height: 38px; border-radius: 13px; }
+  .brand-lockup h1 { font-size: 16px; }
+  .brand-lockup span { font-size: 10px; }
+  .app-nav { flex: 1 0 100%; flex-direction: column; gap: 7px; }
+  .app-nav-links { width: 100%; justify-content: space-around; }
+  .app-nav-links a { min-height: 48px; flex: 1; justify-content: center; padding-inline: 5px; font-size: 12px; }
+  .app-nav-user { position: absolute; top: 8px; right: 9px; gap: 2px; }
+  .app-nav-user > span { max-width: 86px; padding: 7px 8px; font-size: 10px; }
+  .app-nav-user .button { min-height: 44px; min-width: 44px; padding: 6px; }
+  .app-nav-user .button-secondary { min-width: 48px; font-size: 11px; }
+  .app-header .brand-lockup { padding-right: 155px; }
+  .main-content, .patients-main { padding-top: 16px; }
+  .session-dock { padding: 11px; }
+  .session-dock .stepper { gap: 2px; }
+  .session-dock .step-item { gap: 4px; font-size: 10px; }
+  .session-dock .header-actions { gap: 7px; }
+  .session-dock .header-actions .button { flex: 1; padding-inline: 7px; font-size: 11px; }
+}
+@media (max-width: 420px) { .app-header .brand-lockup { padding-right: 148px; } .app-nav-user > span { max-width: 70px; } .app-nav-user .button-secondary { font-size: 10px; } }

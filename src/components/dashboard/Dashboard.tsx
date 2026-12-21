@@ -233,16 +233,14 @@ export default function Dashboard() {
 
   return <div className="dashboard-shell">
     <a className="skip-link" href="#main-content">Lewati ke konten sesi</a>
-    <header className="app-header">
-      <div className="brand-row">
-        <div className="brand-lockup"><div className="brand-mark" aria-hidden="true"><Activity size={22} /></div><div><h1>TREMOR-GRIP</h1><span>Workspace sesi terapi</span></div></div>
-        <div className="header-tools"><StatusPill online={online} source={dataSource} batteryPct={dataSource === "rtdb" ? device.status?.batteryPct ?? null : null} /><span className="session-pill"><span className="session-state-dot" />Sesi <strong>{live.state.replace("_", " ")}</strong><span className="session-divider">·</span><strong className="numeric">{duration}</strong></span><span className="patient-pill"><span>Pasien aktif</span><strong>{selectedPatient ? `${selectedPatient.patientCode} · ${selectedPatient.name}` : "Belum dipilih"}</strong></span></div>
-      </div>
-      <AppNav />
-      <div className="header-lower"><StageStepper state={live.state} /><div className="header-actions"><Button variant="danger" className="abort-button" onClick={resetSession} disabled={!active && live.state !== "SELESAI"}><RotateCcw size={15} />Abort / Reset</Button><Button variant="quiet" className="skip-button" onClick={skipStage} disabled={live.state === "SIAP" || live.state === "SELESAI"}><SkipForward size={15} />Loncat Tahap <span className="dev-label">Dev</span></Button>{active && <Button variant={disconnected ? "danger" : "quiet"} className="offline-header-button" onClick={toggleDisconnect}><WifiOff size={15} />{disconnected ? "Sambungkan" : "Uji Offline"}</Button>}</div></div>
-    </header>
+    <header className="app-header"><div className="brand-lockup"><div className="brand-mark" aria-hidden="true">TG</div><div><h1>TREMOR-GRIP</h1><span>Workspace sesi terapi</span></div></div><AppNav /></header>
 
     <main id="main-content" className="main-content">
+      <section className="session-dock glass-surface" aria-label="Kontrol sesi">
+        <div className="dock-status"><StatusPill online={online} source={dataSource} batteryPct={dataSource === "rtdb" ? device.status?.batteryPct ?? null : null} /><span className="session-pill"><span className="session-state-dot" />Sesi <strong>{live.state.replace("_", " ")}</strong><span className="session-divider">·</span><strong className="numeric">{duration}</strong></span><span className="patient-pill"><span>Pasien aktif</span><strong>{selectedPatient ? `${selectedPatient.patientCode} · ${selectedPatient.name}` : "Belum dipilih"}</strong></span></div>
+        <StageStepper state={live.state} />
+        <div className="header-actions"><Button variant="danger" className="abort-button" onClick={resetSession} disabled={!active && live.state !== "SELESAI"}><RotateCcw size={15} />Abort / Reset</Button><Button variant="quiet" className="skip-button" onClick={skipStage} disabled={live.state === "SIAP" || live.state === "SELESAI"}><SkipForward size={15} />Loncat Tahap <span className="dev-label">Dev</span></Button>{active && <Button variant={disconnected ? "danger" : "quiet"} className="offline-header-button" onClick={toggleDisconnect}><WifiOff size={15} />{disconnected ? "Sambungkan" : "Uji Offline"}</Button>}</div>
+      </section>
       {!online && active && <div className="disconnect-banner" role="alert"><CircleAlert size={19} /><div><strong>Koneksi Perangkat Terputus</strong><span>Mencoba Menyambung… Progres sesi tetap tersimpan di layar.</span></div></div>}
       <section className="session-surface">
         {live.state === "SIAP" && <div className="ready-layout">

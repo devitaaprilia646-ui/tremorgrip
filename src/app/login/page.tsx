@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Activity, Eye, EyeOff, Moon, Sun } from "lucide-react";
+import { Eye, EyeOff, Moon, Sun } from "lucide-react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -86,7 +86,7 @@ export default function LoginPage() {
   return <main className="login-page">
     <Button variant="quiet" className="login-theme" onClick={toggleTheme} aria-label={dark ? "Aktifkan tema terang" : "Aktifkan tema gelap"}>{dark ? <Sun size={18} /> : <Moon size={18} />}<span>{dark ? "Terang" : "Gelap"}</span></Button>
     <section className="login-card" aria-labelledby="login-title">
-      <div className="login-brand"><span className="brand-mark" aria-hidden="true"><Activity size={22} /></span><div><strong>TREMOR-GRIP</strong><span>Workspace terapi genggaman</span></div></div>
+      <div className="login-brand"><span className="brand-mark" aria-hidden="true">TG</span><div><strong>TREMOR-GRIP</strong><span>Workspace terapi genggaman</span></div></div>
       <p className="eyebrow">AKSES TERAPIS</p><h1 id="login-title">Masuk ke workspace</h1>
       <p className="login-intro">Gunakan akun terapis untuk mengelola pasien dan menjalankan sesi.</p>
       {!isConfigured && <div className="config-notice" role="status"><strong>Firebase belum dikonfigurasi</strong><span>Isi variabel berikut di Environment Variables Vercel (atau .env.local), lalu deploy ulang: {missingFirebaseEnvVars.join(", ")}.</span></div>}

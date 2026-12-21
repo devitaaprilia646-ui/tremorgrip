@@ -31,7 +31,7 @@ export default function AppNav() {
       <Link href="/history" aria-current={pathname.startsWith("/history") || pathname.startsWith("/sessions/") ? "page" : undefined}>Riwayat</Link>
     </div>
     <div className="app-nav-user"><span title={user?.email ?? undefined}>{user?.email}</span>
-      <Button variant="quiet" className="nav-action" onClick={toggleTheme} aria-label={dark ? "Aktifkan tema terang" : "Aktifkan tema gelap"}>{dark ? <Sun size={18} /> : <Moon size={18} />}<span>{dark ? "Terang" : "Gelap"}</span></Button>
+      <Button variant="quiet" className="nav-action theme-toggle" onClick={toggleTheme} aria-label={dark ? "Aktifkan tema terang" : "Aktifkan tema gelap"}>{dark ? <Sun size={18} /> : <Moon size={18} />}<span>{dark ? "Terang" : "Gelap"}</span></Button>
       <Button variant="secondary" className="nav-action" onClick={logout}>Logout</Button>
     </div>
   </nav>;
