@@ -55,7 +55,7 @@ function LiveChart({ points }: { points: Point[] }) {
     return () => cancelAnimationFrame(frame);
   }, [points, visible, paused]);
 
-  return <section className="chart-panel" aria-labelledby="chart-title">
+  return <section className="chart-panel glass-canvas-card" aria-labelledby="chart-title">
     <div className="chart-heading">
       <div><span className="eyebrow">MONITOR SENSOR</span><h3 id="chart-title">Akselerasi langsung</h3></div>
       <div className="chart-actions"><span className="chart-window">30 detik · 5 Hz</span><Button variant="quiet" className="chart-pause" aria-pressed={paused} onClick={() => setPaused((current) => !current)}>{paused ? <Play size={15} /> : <Pause size={15} />}{paused ? "Lanjutkan grafik" : "Jeda grafik"}</Button></div>

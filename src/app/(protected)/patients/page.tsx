@@ -2,15 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { AuthGuard } from "@/components/auth/AuthGuard";
-import AppNav from "@/components/layout/AppNav";
+import { m } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { archivePatient, createPatient, listPatients, patientSchema, restorePatient, updatePatient, type Patient, type PatientInput } from "@/lib/firebase/patients";
 
 const blank: PatientInput = { patientCode: "", name: "", age: 1, gender: "L", targetHand: "KANAN", notes: "" };
 
 export default function PatientsPage() {
-  return <AuthGuard><PatientsContent /></AuthGuard>;
+  return <PatientsContent />;
 }
 
 function PatientsContent() {
@@ -95,13 +94,12 @@ function PatientsContent() {
 
   return <div className="dashboard-shell patients-shell">
     <a className="skip-link" href="#patients-main">Lewati ke daftar pasien</a>
-    <header className="app-header"><div className="brand-row"><div className="brand-lockup"><div className="brand-mark" aria-hidden="true">TG</div><div><h1>TREMOR-GRIP</h1><span>Workspace sesi terapi</span></div></div><AppNav /></div></header>
     <main id="patients-main" className="patients-main">
       <div className="patients-heading"><div><span className="eyebrow">DATA TERAPI</span><h2>Pasien klinik</h2><p>Daftar bersama tim terapis; kelola profil dan status arsip pasien.</p></div><Button variant="primary" className="patient-action" onClick={() => openEditor("new")}>Tambah Pasien</Button></div>
       <section className="patients-surface" aria-label="Daftar pasien">
         <div className="patient-toolbar"><div className="patient-tabs" role="group" aria-label="Status pasien">
-          <button type="button" aria-pressed={!archived} className={!archived ? "is-selected" : ""} onClick={() => setArchived(false)}>Aktif <span className="numeric">{activePatients.length}</span></button>
-          <button type="button" aria-pressed={archived} className={archived ? "is-selected" : ""} onClick={() => setArchived(true)}>Terarsip <span className="numeric">{archivedPatients.length}</span></button>
+          <button type="button" aria-pressed={!archived} className={!archived ? "is-selected" : ""} onClick={() => setArchived(false)}>{!archived && <m.span layoutId="patients-tab-pill" className="patients-tab-pill" transition={{ type: "spring", stiffness: 420, damping: 32 }} />}<span className="segment-label">Aktif <span className="numeric">{activePatients.length}</span></span></button>
+          <button type="button" aria-pressed={archived} className={archived ? "is-selected" : ""} onClick={() => setArchived(true)}>{archived && <m.span layoutId="patients-tab-pill" className="patients-tab-pill" transition={{ type: "spring", stiffness: 420, damping: 32 }} />}<span className="segment-label">Terarsip <span className="numeric">{archivedPatients.length}</span></span></button>
         </div><label className="patient-search"><span className="sr-only">Cari nama atau kode pasien</span><input type="search" name="patient-search" autoComplete="off" placeholder="Cari nama atau kode…" value={search} onChange={(event) => setSearch(event.target.value)} /></label></div>
         {error && <div className="patient-error" role="alert"><span>{error}</span><Button variant="secondary" onClick={() => void load()}>Coba lagi</Button></div>}
         {loading ? <div className="patient-skeleton" role="status" aria-live="polite"><span className="sr-only">Memuat daftar pasien…</span><span /><span /><span /></div> : !error && visible.length === 0 ? <div className="patient-empty"><strong>{search ? "Pasien tidak ditemukan" : archived ? "Belum ada pasien terarsip" : "Belum ada pasien aktif"}</strong><p>{search ? "Coba nama atau kode pasien lain." : archived ? "Pasien yang Anda arsipkan akan tampil di sini." : "Tambahkan pasien agar dapat dipilih untuk memulai sesi."}</p>{!search && !archived && <Button variant="primary" className="patient-action" onClick={() => openEditor("new")}>Tambah Pasien</Button>}</div> : !error && <>
