@@ -2,9 +2,10 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Moon, Sun } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
+import { ThemeIcon } from "@/components/ui/ThemeIcon";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { missingFirebaseEnvVars } from "@/lib/firebase/client";
 
@@ -84,7 +85,7 @@ export default function LoginPage() {
   };
 
   return <main className="login-page">
-    <Button variant="quiet" className="login-theme" onClick={toggleTheme} aria-label={dark ? "Aktifkan tema terang" : "Aktifkan tema gelap"}>{dark ? <Sun size={18} /> : <Moon size={18} />}<span>{dark ? "Terang" : "Gelap"}</span></Button>
+    <Button variant="quiet" className="login-theme" onClick={toggleTheme} aria-label={dark ? "Aktifkan tema terang" : "Aktifkan tema gelap"}><ThemeIcon dark={dark} /><span>{dark ? "Terang" : "Gelap"}</span></Button>
     <section className="login-card" aria-labelledby="login-title">
       <div className="login-brand"><span className="brand-mark" aria-hidden="true">TG</span><div><strong>TREMOR-GRIP</strong><span>Workspace terapi genggaman</span></div></div>
       <p className="eyebrow">AKSES TERAPIS</p><h1 id="login-title">Masuk ke workspace</h1>
